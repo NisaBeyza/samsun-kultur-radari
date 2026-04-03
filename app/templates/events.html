@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etkinlikler - Samsun Kültür Radarı</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">Samsun Kültür Radarı</a>
+            <div>
+                <a href="/" class="btn btn-outline-light btn-sm me-2">Ana Sayfa</a>
+                <a href="/events" class="btn btn-outline-light btn-sm me-2">Etkinlikler</a>
+                <a href="/places" class="btn btn-outline-light btn-sm me-2">Mekanlar</a>
+                <a href="/admin" class="btn btn-light btn-sm">Admin</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h1 class="mb-4 text-center">Etkinlikler</h1>
+            <p class="text-center text-muted mb-4">
+                Samsun’daki kültür ve sanat etkinliklerini buradan inceleyebilirsin.
+            </p>
+
+            <p class="text-center mb-4">
+                <span class="badge bg-dark">{{ events|length }} etkinlik gösteriliyor</span>
+            </p>
+
+            <form method="get" action="/events" class="mb-4">
+                <input type="hidden" name="category" value="{{ selected_category }}">
+                <div class="row g-3 justify-content-center">
+                    <div class="col-md-5">
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Etkinlik adı, mekan veya açıklama ara..."
+                            value="{{ search }}"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <select name="sort" class="form-select">
+                            <option value="newest" {% if sort == "newest" %}selected{% endif %}>En Yeni</option>
+                            <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>En Eski</option>
+                            <option value="title_asc" {% if sort == "title_asc" %}selected{% endif %}>A-Z</option>
+                            <option value="title_desc" {% if sort == "title_desc" %}selected{% endif %}>Z-A</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-primary">Uygula</button>
+                    </div>
+
+                    <div class="col-md-2 d-grid">
+                        <a href="/events" class="btn btn-outline-secondary">Temizle</a>
+                    </div>
+                </div>
+            </form>
+
+            <div class="d-flex justify-content-center flex-wrap gap-2 mb-5">
+                {% for cat in categories %}
+                    {% if cat == selected_category %}
+                        <a href="/events?category={{ cat }}&search={{ search }}&sort={{ sort }}" class="btn btn-primary custom-btn">{{ cat }}</a>
+                    {% else %}
+                        <a href="/events?category={{ cat }}&search={{ search }}&sort={{ sort }}" class="btn btn-outline-primary custom-btn">{{ cat }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="row g-4">
+                {% for event in events %}
+                <div class="col-md-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <span class="badge bg-primary mb-2">{{ event.category }}</span>
+                            <h5 class="card-title">{{ event.title }}</h5>
+                            <p class="card-text"><strong>Tarih:</strong> {{ event.date }}</p>
+                            <p class="card-text"><strong>Mekan:</strong> {{ event.venue }}</p>
+                            <p class="card-text">{{ event.description }}</p>
+                            <a href="/events/{{ event.id }}" class="btn btn-outline-primary btn-sm mt-2">Detayı Gör</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if events|length == 0 %}
+            <div class="alert alert-warning mt-4 text-center">
+                Arama veya filtre sonucuna uygun etkinlik bulunamadı.
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p class="mb-0">Samsun Kültür Radarı © 2026 | Web prototipi</p>
+        </div>
+    </footer>
+
+</body>
+</html>
